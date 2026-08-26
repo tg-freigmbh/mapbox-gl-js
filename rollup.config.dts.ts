@@ -25,7 +25,7 @@ function packageName(id: string): string {
 
 function external(id: string): boolean {
     // Relative/absolute imports are part of our own graph and must be bundled.
-    if (id.startsWith('.') || id.startsWith('/')) return false;
+    if (id.startsWith('.') || id.startsWith('/') || /^[A-Za-z]:[\\/]/.test(id)) return false;
     return !inlinedLibraries.includes(packageName(id));
 }
 
@@ -36,7 +36,7 @@ function unwrapGlMatrix(): Plugin {
     return {
         name: 'unwrap-gl-matrix',
         load(id) {
-            if (!id.endsWith('gl-matrix/index.d.ts')) return null;
+            if (!id.replace(/\\/g, '/').endsWith('gl-matrix/index.d.ts')) return null;
             const code = fs.readFileSync(id, 'utf8');
             return code.replace(/declare module "gl-matrix" \{/, '').replace(/\}\s*$/, '');
         }
